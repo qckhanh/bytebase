@@ -1261,6 +1261,25 @@
     "unique": "唯一",
     "visible": "見える"
   },
+  "database-explorer": {
+    "apply": "適用",
+    "avg": "平均",
+    "contains": "含む",
+    "count": "行数",
+    "ends": "で終わる",
+    "group": "グループ化",
+    "invalid-number": "有効な数値を入力してください。",
+    "match": "フィルターの組み合わせ",
+    "max": "最大値",
+    "min": "最小値",
+    "not-null": "NULL 以外",
+    "null": "NULL",
+    "preview-only": "このテーブルはプレビューのみです。SQL エディタでクエリを調整してください。",
+    "sort-hint": "クリックで並べ替えます。Shift キーを押しながらクリックすると列を追加できます。",
+    "starts": "で始まる",
+    "sum": "合計",
+    "summarize": "集計"
+  },
   "database-group": {
     "condition": {
       "self": "条件"

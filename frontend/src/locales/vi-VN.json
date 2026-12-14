@@ -1261,6 +1261,25 @@
     "unique": "Duy nhất",
     "visible": "Hiển thị"
   },
+  "database-explorer": {
+    "apply": "Áp dụng",
+    "avg": "Trung bình",
+    "contains": "Chứa",
+    "count": "Đếm số dòng",
+    "ends": "Kết thúc bằng",
+    "group": "Nhóm theo",
+    "invalid-number": "Nhập một số hợp lệ.",
+    "match": "Kết hợp bộ lọc",
+    "max": "Lớn nhất",
+    "min": "Nhỏ nhất",
+    "not-null": "Không phải NULL",
+    "null": "Là NULL",
+    "preview-only": "Bảng này chỉ hỗ trợ xem trước. Mở SQL Editor để tùy chỉnh truy vấn.",
+    "sort-hint": "Bấm để sắp xếp. Giữ Shift và bấm để sắp xếp thêm theo cột khác.",
+    "starts": "Bắt đầu bằng",
+    "sum": "Tổng",
+    "summarize": "Tổng hợp"
+  },
   "database-group": {
     "condition": {
       "self": "Điều kiện"

@@ -1,6 +1,7 @@
 import { create } from "@bufbuild/protobuf";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { ReactRoute } from "@/app/router";
 import { sqlEditorEvents } from "@/modules/sql-editor/model/events";
@@ -228,18 +229,23 @@ vi.mock("./SQLEditorHomePage", () => ({
   SQLEditorHomePage: () => <div data-testid="sql-editor-home" />,
 }));
 
-const renderShell = () => {
+const renderShell = (state?: unknown) => {
+  const shell = () => (
+    <MemoryRouter initialEntries={[{ pathname: "/", state }]}>
+      <SQLEditorRouteShell />
+    </MemoryRouter>
+  );
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
   act(() => {
-    root.render(<SQLEditorRouteShell />);
+    root.render(shell());
   });
   return {
     container,
     rerender: () =>
       act(() => {
-        root.render(<SQLEditorRouteShell />);
+        root.render(shell());
       }),
     unmount: () =>
       act(() => {
@@ -887,43 +893,77 @@ describe("SQLEditorRouteShell", () => {
     unmount();
   });
 
-  test("generates a SELECT statement for a guided query target", async () => {
-    mocks.renderRoute = {
-      ...mocks.renderRoute,
-      query: {
-        schema: "public",
-        table: "users",
-        intro: "run-query",
-      },
-    };
-    mocks.currentRoute = mocks.renderRoute;
+  test.each(["users", "another_table"])(
+    "uses an explorer draft only for the matching table (%s)",
+    async (table) => {
+      mocks.renderRoute = {
+        ...mocks.renderRoute,
+        query: { schema: "public", table: "users", preview: "1" },
+      };
+      mocks.currentRoute = mocks.renderRoute;
+      const statement =
+        'SELECT "id" FROM "public"."users" ORDER BY "id" DESC LIMIT 50;';
+      const { unmount } = renderShell({
+        tablePreview: {
+          database: "instances/inst1/databases/db1",
+          schema: "public",
+          table,
+          statement,
+        },
+      });
+      await act(async () => {});
+      expect(mocks.tabsState.addTab).toHaveBeenCalledWith(
+        expect.objectContaining({
+          statement:
+            table === "users"
+              ? statement
+              : 'SELECT * FROM "public"."users" LIMIT 50;',
+        })
+      );
+      unmount();
+    }
+  );
 
-    const { unmount } = renderShell();
+  test.each([{ intro: "run-query" }, { preview: "1" }])(
+    "generates a SELECT statement for %o",
+    async (query) => {
+      mocks.renderRoute = {
+        ...mocks.renderRoute,
+        query: {
+          schema: "public",
+          table: "users",
+          ...query,
+        },
+      };
+      mocks.currentRoute = mocks.renderRoute;
 
-    await act(async () => {
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
-    });
+      const { unmount } = renderShell();
 
-    expect(mocks.getOrFetchDatabaseMetadata).toHaveBeenCalledWith({
-      database: "instances/inst1/databases/db1",
-      silent: true,
-    });
-    expect(mocks.tabsState.addTab).toHaveBeenCalledWith({
-      connection: {
-        instance: "instances/inst1",
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mocks.getOrFetchDatabaseMetadata).toHaveBeenCalledWith({
         database: "instances/inst1/databases/db1",
-        schema: "public",
-        table: "users",
-      },
-      mode: "SAVED_QUERY",
-      statement: 'SELECT * FROM "public"."users" LIMIT 50;',
-    });
+        silent: true,
+      });
+      expect(mocks.tabsState.addTab).toHaveBeenCalledWith({
+        connection: {
+          instance: "instances/inst1",
+          database: "instances/inst1/databases/db1",
+          schema: "public",
+          table: "users",
+        },
+        mode: "SAVED_QUERY",
+        statement: 'SELECT * FROM "public"."users" LIMIT 50;',
+      });
 
-    unmount();
-  });
+      unmount();
+    }
+  );
 
   test("generates a SELECT statement when a mounted editor receives a guided query route", async () => {
     const { rerender, unmount } = renderShell();

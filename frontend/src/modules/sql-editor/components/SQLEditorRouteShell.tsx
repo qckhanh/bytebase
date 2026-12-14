@@ -1,6 +1,7 @@
 import { debounce, omit } from "lodash-es";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 import {
   type ReactRoute,
   router,
@@ -60,9 +61,9 @@ import {
   extractInstanceResourceName,
   extractProjectResourceName,
   extractSavedQueryID,
-  generateSimpleSelectAllStatement,
   getDatabaseEngine,
   getSheetStatement,
+  getTablePreviewStatement,
   isSavedQueryReadableV1,
   storageKeySqlEditorSidebarTab,
 } from "@/utils";
@@ -105,8 +106,6 @@ const ASIDE_PANEL_TABS: readonly AsidePanelTab[] = [
   "ACCESS",
 ];
 
-const GUIDED_QUERY_ROW_LIMIT = 50;
-
 const connectionRouteKey = (route: ReactRoute) =>
   JSON.stringify([
     route.name,
@@ -136,6 +135,7 @@ export function SQLEditorRouteShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const route = useCurrentRoute();
+  const preview = useLocation().state?.tablePreview;
   const connectionKey = connectionRouteKey(route);
   const currentConnectionKeyRef = useRef(connectionKey);
   currentConnectionKeyRef.current = connectionKey;
@@ -404,10 +404,11 @@ export function SQLEditorRouteShell() {
       connection.table = table;
       connection.schema ??= "";
     }
-    const isGuidedQuery =
-      route.query[PRODUCT_INTRO_QUERY_KEY] === RUN_QUERY_PRODUCT_INTRO;
+    const seedTableQuery =
+      route.query[PRODUCT_INTRO_QUERY_KEY] === RUN_QUERY_PRODUCT_INTRO ||
+      route.query.preview === "1";
     let statement: string | undefined;
-    if (isGuidedQuery && typeof table === "string" && table) {
+    if (seedTableQuery && typeof table === "string" && table) {
       const metadata = await useAppStore
         .getState()
         .getOrFetchDatabaseMetadata({
@@ -416,27 +417,27 @@ export function SQLEditorRouteShell() {
         })
         .catch(() => undefined);
       if (!isCurrent()) return false;
-      const schemaName = typeof schema === "string" ? schema : "";
-      const targetExists = metadata?.schemas.some(
-        (schemaMetadata) =>
-          schemaMetadata.name === schemaName &&
-          schemaMetadata.tables.some(
-            (tableMetadata) => tableMetadata.name === table
-          )
+      statement = getTablePreviewStatement(
+        metadata,
+        getDatabaseEngine(database),
+        connection.schema ?? "",
+        table
       );
-      if (targetExists) {
-        statement = generateSimpleSelectAllStatement(
-          getDatabaseEngine(database),
-          schemaName,
-          table,
-          GUIDED_QUERY_ROW_LIMIT
-        );
+      if (
+        statement &&
+        route.query.preview === "1" &&
+        preview?.database === database.name &&
+        preview.schema === connection.schema &&
+        preview.table === table &&
+        typeof preview.statement === "string"
+      ) {
+        statement = preview.statement;
       }
     }
     const tabsState = getSQLEditorTabsState();
     const currentTab = tabsState.tabsById.get(tabsState.currentTabId);
     if (
-      !isGuidedQuery &&
+      !seedTableQuery &&
       (sameProjectUpdate || currentTab?.mode === "DATA_EXPLORER") &&
       currentTab &&
       currentTab.connection.instance === connection.instance &&
@@ -748,6 +749,7 @@ export function SQLEditorRouteShell() {
       "schema",
       "database",
       "table",
+      "preview",
       "panel",
       ACCESS_GRANT_DRAFT_QUERY_KEY
     ) as Record<string, string>;

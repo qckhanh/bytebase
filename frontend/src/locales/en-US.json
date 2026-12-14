@@ -1261,6 +1261,25 @@
     "unique": "Unique",
     "visible": "Visible"
   },
+  "database-explorer": {
+    "apply": "Apply",
+    "avg": "Average",
+    "contains": "Contains",
+    "count": "Count of rows",
+    "ends": "Ends with",
+    "group": "Group by",
+    "invalid-number": "Enter a valid number.",
+    "match": "Combine filters",
+    "max": "Maximum",
+    "min": "Minimum",
+    "not-null": "Is not null",
+    "null": "Is null",
+    "preview-only": "Only a preview is available for this table. Open SQL Editor to refine the query.",
+    "sort-hint": "Click to sort. Shift-click to sort by another column.",
+    "starts": "Starts with",
+    "sum": "Sum",
+    "summarize": "Summarize"
+  },
   "database-group": {
     "condition": {
       "self": "Condition"

@@ -3,6 +3,7 @@ import { ValueSchema } from "@bufbuild/protobuf/wkt";
 import dayjs from "dayjs";
 import { getDateForPbTimestampProtoEs } from "@/types";
 import { Engine } from "@/types/proto-es/v1/common_pb";
+import type { DatabaseMetadata } from "@/types/proto-es/v1/database_service_pb";
 import type {
   RowValue,
   RowValue_Timestamp,
@@ -147,9 +148,9 @@ export const escapeMongoDBCollectionName = (name: string) => {
     .replace(/'/g, "\\u0027");
 };
 
-const wrapSQLIdentifier = (id: string, engine: Engine) => {
+export const wrapSQLIdentifier = (id: string, engine: Engine) => {
   if (engine === Engine.MSSQL) {
-    return `[${id}]`;
+    return `[${id.replaceAll("]", "]]")}]`;
   }
   if (
     [
@@ -162,10 +163,10 @@ const wrapSQLIdentifier = (id: string, engine: Engine) => {
       Engine.TRINO,
     ].includes(engine)
   ) {
-    return `"${id}"`;
+    return `"${id.replaceAll('"', '""')}"`;
   }
 
-  return "`" + id + "`";
+  return "`" + id.replaceAll("`", "``") + "`";
 };
 
 export const generateSchemaAndTableNameInSQL = (
@@ -210,6 +211,27 @@ export const generateSimpleSelectAllStatement = (
   }
 };
 
+export const TABLE_PREVIEW_LIMIT = 50;
+
+export function getTablePreviewStatement(
+  metadata: DatabaseMetadata | undefined,
+  engine: Engine,
+  schema: string,
+  table: string
+) {
+  if (engine === Engine.ENGINE_UNSPECIFIED || engine === Engine.REDIS) return;
+  const exists = metadata?.schemas.some(
+    (s) => s.name === schema && s.tables.some((t) => t.name === table)
+  );
+  if (!exists) return;
+  return generateSimpleSelectAllStatement(
+    engine,
+    schema,
+    table,
+    TABLE_PREVIEW_LIMIT
+  );
+}
+
 export const generateSimpleInsertStatement = (
   engine: Engine,
   schema: string,
@@ -248,7 +270,10 @@ const MYSQL_FAMILY_ENGINES = new Set<Engine>([
 const isMySQLFamilyEngine = (engine: Engine): boolean =>
   MYSQL_FAMILY_ENGINES.has(engine);
 
-const escapeSQLStringLiteral = (value: string, engine: Engine): string => {
+export const escapeSQLStringLiteral = (
+  value: string,
+  engine: Engine
+): string => {
   let escaped = value;
   // Escape backslashes first so the quote-doubling below isn't affected.
   if (isMySQLFamilyEngine(engine)) {

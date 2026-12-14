@@ -56,6 +56,7 @@ import {
   WORKSPACE_ROUTE_403,
   WORKSPACE_ROUTE_404,
   WORKSPACE_ROUTE_AUDIT_LOG,
+  WORKSPACE_ROUTE_BROWSE,
   WORKSPACE_ROUTE_CUSTOM_APPROVAL,
   WORKSPACE_ROUTE_DATA_CLASSIFICATION,
   WORKSPACE_ROUTE_EXPORT_DESTINATIONS,
@@ -146,6 +147,14 @@ const workspaceLevelRoutes: RouteObject[] = [
     lazy: lazyPage(
       () => import("@/routes/workspace/DatabasesPage"),
       (m) => m.DatabasesPage
+    ),
+  },
+  {
+    path: "browse/databases",
+    handle: { name: WORKSPACE_ROUTE_BROWSE },
+    lazy: lazyPage(
+      () => import("@/routes/workspace/DatabaseBrowserPage"),
+      (m) => m.DatabaseBrowserPage
     ),
   },
   {
