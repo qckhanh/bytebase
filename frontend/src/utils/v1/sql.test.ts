@@ -17,7 +17,24 @@ import {
   RowValue_TimestampSchema,
   RowValueSchema,
 } from "@/types/proto-es/v1/sql_service_pb";
-import { generateInsertStatementFromRows, rowValueToSQLLiteral } from "./sql";
+import {
+  generateInsertStatementFromRows,
+  generateSchemaAndTableNameInSQL,
+  rowValueToSQLLiteral,
+} from "./sql";
+
+it.each([
+  [Engine.POSTGRES, 'a"b', '"a""b"'],
+  [Engine.MYSQL, "a`b", "`a``b`"],
+  [Engine.MSSQL, "a]b", "[a]]b]"],
+] as const)(
+  "quotes embedded delimiters for engine %s",
+  (engine, name, quoted) => {
+    expect(generateSchemaAndTableNameInSQL(engine, name, name)).toBe(
+      `${quoted}.${quoted}`
+    );
+  }
+);
 
 const rv = (kind: RowValue["kind"]): RowValue =>
   create(RowValueSchema, { kind });

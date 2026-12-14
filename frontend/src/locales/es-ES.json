@@ -1261,6 +1261,25 @@
     "unique": "Único",
     "visible": "Visible"
   },
+  "database-explorer": {
+    "apply": "Aplicar",
+    "avg": "Promedio",
+    "contains": "Contiene",
+    "count": "Número de filas",
+    "ends": "Termina en",
+    "group": "Agrupar por",
+    "invalid-number": "Introduce un número válido.",
+    "match": "Combinar filtros",
+    "max": "Máximo",
+    "min": "Mínimo",
+    "not-null": "No es nulo",
+    "null": "Es nulo",
+    "preview-only": "Solo hay una vista previa de esta tabla. Abre el editor SQL para ajustar la consulta.",
+    "sort-hint": "Haz clic para ordenar. Pulsa Mayús y haz clic para añadir otra columna.",
+    "starts": "Empieza por",
+    "sum": "Suma",
+    "summarize": "Resumir"
+  },
   "database-group": {
     "condition": {
       "self": "Condición"

@@ -1261,6 +1261,25 @@
     "unique": "唯一",
     "visible": "可见"
   },
+  "database-explorer": {
+    "apply": "应用",
+    "avg": "平均值",
+    "contains": "包含",
+    "count": "行数",
+    "ends": "结尾是",
+    "group": "分组依据",
+    "invalid-number": "请输入有效数字。",
+    "match": "组合筛选条件",
+    "max": "最大值",
+    "min": "最小值",
+    "not-null": "不为 NULL",
+    "null": "为 NULL",
+    "preview-only": "此表仅支持预览。请打开 SQL 编辑器调整查询。",
+    "sort-hint": "点击排序。按住 Shift 点击可添加排序列。",
+    "starts": "开头是",
+    "sum": "求和",
+    "summarize": "汇总"
+  },
   "database-group": {
     "condition": {
       "self": "条件"

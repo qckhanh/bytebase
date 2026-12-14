@@ -2,6 +2,7 @@ import {
   ChevronDown,
   ChevronRight,
   Database,
+  DatabaseSearch,
   GalleryHorizontalEnd,
   Home,
   Layers,
@@ -24,6 +25,7 @@ import {
   SETTING_ROUTE_WORKSPACE_SUBSCRIPTION,
   useCurrentRoute,
   WORKSPACE_ROUTE_AUDIT_LOG,
+  WORKSPACE_ROUTE_BROWSE,
   WORKSPACE_ROUTE_CUSTOM_APPROVAL,
   WORKSPACE_ROUTE_DATA_CLASSIFICATION,
   WORKSPACE_ROUTE_EXPORT_DESTINATIONS,
@@ -107,6 +109,12 @@ function useSidebarItems(): SidebarItem[] {
         title: t("common.databases"),
         icon: Database,
         name: DATABASE_ROUTE_DASHBOARD,
+        type: "route",
+      },
+      {
+        title: t("sql-editor.explore-data"),
+        icon: DatabaseSearch,
+        name: WORKSPACE_ROUTE_BROWSE,
         type: "route",
       },
       {
