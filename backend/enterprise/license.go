@@ -200,7 +200,7 @@ func licenseCacheKey(workspaceID string) string {
 // licenses retain their expiration time but no paid-plan entitlement.
 func (s *LicenseService) LoadEffectiveSubscription(ctx context.Context, workspaceID string) *v1pb.Subscription {
 	if true {
-		return &v1pb.Subscription{Plan: v1pb.PlanType_ENTERPRISE, ActiveInstances: -1, Ha: true}
+		return &v1pb.Subscription{Plan: v1pb.PlanType_ENTERPRISE, ActiveInstances: 999, Ha: true}
 	}
 	if workspaceID == "" {
 		return defaultFreeSubscription
